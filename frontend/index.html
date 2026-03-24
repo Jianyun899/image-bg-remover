@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Remove Image Background — Free & Fast</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #f8f9fa;
+      color: #1a1a2e;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    header {
+      width: 100%;
+      padding: 20px 24px;
+      background: #fff;
+      border-bottom: 1px solid #e9ecef;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    header h1 { font-size: 1.25rem; font-weight: 700; }
+    header span { font-size: 1.5rem; }
+
+    main {
+      width: 100%;
+      max-width: 900px;
+      padding: 40px 24px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 32px;
+    }
+
+    .hero { text-align: center; }
+    .hero h2 { font-size: 2rem; font-weight: 800; margin-bottom: 8px; }
+    .hero p { color: #6c757d; font-size: 1rem; }
+
+    /* Upload zone */
+    .upload-zone {
+      width: 100%;
+      max-width: 520px;
+      border: 2px dashed #ced4da;
+      border-radius: 16px;
+      padding: 48px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      background: #fff;
+    }
+    .upload-zone:hover, .upload-zone.drag-over {
+      border-color: #4361ee;
+      background: #f0f3ff;
+    }
+    .upload-zone .icon { font-size: 3rem; margin-bottom: 12px; }
+    .upload-zone p { color: #6c757d; font-size: 0.9rem; margin-top: 8px; }
+    .upload-zone input { display: none; }
+
+    .btn-upload {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 10px 24px;
+      background: #4361ee;
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      border: none;
+      transition: background 0.2s;
+    }
+    .btn-upload:hover { background: #3451d1; }
+
+    /* Progress */
+    .progress-wrap {
+      width: 100%;
+      max-width: 520px;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+    .progress-wrap.visible { display: flex; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 8px;
+      background: #e9ecef;
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      background: #4361ee;
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.3s;
+    }
+    .progress-label { font-size: 0.9rem; color: #6c757d; }
+
+    /* Result */
+    .result-wrap {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+    }
+    .result-wrap.visible { display: flex; }
+
+    .compare {
+      display: flex;
+      gap: 16px;
+      width: 100%;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    .compare-item {
+      flex: 1;
+      min-width: 200px;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+    }
+    .compare-item .label {
+      padding: 10px 16px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #6c757d;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-bottom: 1px solid #f1f3f5;
+    }
+    .compare-item img {
+      width: 100%;
+      display: block;
+      object-fit: contain;
+      max-height: 320px;
+      background: repeating-conic-gradient(#e9ecef 0% 25%, #fff 0% 50%) 0 0 / 20px 20px;
+    }
+    #img-original { background: #f8f9fa; }
+
+    .btn-download {
+      padding: 14px 36px;
+      background: #2dc653;
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-download:hover { background: #25a244; }
+
+    .btn-reset {
+      padding: 10px 24px;
+      background: transparent;
+      color: #6c757d;
+      border: 1px solid #ced4da;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-reset:hover { border-color: #4361ee; color: #4361ee; }
+
+    .error-msg {
+      color: #e63946;
+      font-size: 0.9rem;
+      display: none;
+    }
+    .error-msg.visible { display: block; }
+
+    footer {
+      margin-top: auto;
+      padding: 24px;
+      color: #adb5bd;
+      font-size: 0.8rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <span>✂️</span>
+  <h1>BG Remover</h1>
+</header>
+
+<main>
+  <div class="hero">
+    <h2>Remove Image Background</h2>
+    <p>Free, fast, no signup required. Powered by AI.</p>
+  </div>
+
+  <!-- Upload -->
+  <div class="upload-zone" id="uploadZone">
+    <div class="icon">🖼️</div>
+    <strong>Drag & drop your image here</strong>
+    <p>Supports JPG, PNG, WEBP · Max 5MB</p>
+    <label class="btn-upload">
+      Choose File
+      <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+    </label>
+  </div>
+
+  <!-- Progress -->
+  <div class="progress-wrap" id="progressWrap">
+    <div class="progress-bar-bg">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    <span class="progress-label" id="progressLabel">Uploading...</span>
+  </div>
+
+  <!-- Error -->
+  <p class="error-msg" id="errorMsg"></p>
+
+  <!-- Result -->
+  <div class="result-wrap" id="resultWrap">
+    <div class="compare">
+      <div class="compare-item">
+        <div class="label">Original</div>
+        <img id="img-original" alt="Original" />
+      </div>
+      <div class="compare-item">
+        <div class="label">Background Removed</div>
+        <img id="img-result" alt="Result" />
+      </div>
+    </div>
+    <button class="btn-download" id="btnDownload">⬇ Download PNG</button>
+    <button class="btn-reset" id="btnReset">Process another image</button>
+  </div>
+</main>
+
+<footer>No images are stored. All processing happens in memory.</footer>
+
+<script>
+  // ⚠️ Replace with your actual Cloudflare Worker URL after deployment
+  const WORKER_URL = "https://image-bg-remover-worker.YOUR_SUBDOMAIN.workers.dev/remove-bg";
+
+  const uploadZone = document.getElementById("uploadZone");
+  const fileInput = document.getElementById("fileInput");
+  const progressWrap = document.getElementById("progressWrap");
+  const progressBar = document.getElementById("progressBar");
+  const progressLabel = document.getElementById("progressLabel");
+  const resultWrap = document.getElementById("resultWrap");
+  const imgOriginal = document.getElementById("img-original");
+  const imgResult = document.getElementById("img-result");
+  const btnDownload = document.getElementById("btnDownload");
+  const btnReset = document.getElementById("btnReset");
+  const errorMsg = document.getElementById("errorMsg");
+
+  let resultBlob = null;
+
+  // Drag & drop
+  uploadZone.addEventListener("dragover", (e) => { e.preventDefault(); uploadZone.classList.add("drag-over"); });
+  uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("drag-over"));
+  uploadZone.addEventListener("drop", (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove("drag-over");
+    const file = e.dataTransfer.files[0];
+    if (file) processFile(file);
+  });
+
+  fileInput.addEventListener("change", () => {
+    if (fileInput.files[0]) processFile(fileInput.files[0]);
+  });
+
+  async function processFile(file) {
+    // Validate
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) {
+      showError("Unsupported format. Please use JPG, PNG, or WEBP.");
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      showError("File too large. Max size is 5MB.");
+      return;
+    }
+
+    hideError();
+    showProgress("Uploading...", 20);
+    uploadZone.style.display = "none";
+
+    // Show original preview
+    imgOriginal.src = URL.createObjectURL(file);
+
+    try {
+      showProgress("Removing background...", 60);
+
+      const form = new FormData();
+      form.append("image_file", file);
+
+      const res = await fetch(WORKER_URL, { method: "POST", body: form });
+
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({ error: "Unknown error" }));
+        throw new Error(err.error || `HTTP ${res.status}`);
+      }
+
+      showProgress("Done!", 100);
+      resultBlob = await res.blob();
+
+      imgResult.src = URL.createObjectURL(resultBlob);
+
+      setTimeout(() => {
+        progressWrap.classList.remove("visible");
+        resultWrap.classList.add("visible");
+      }, 400);
+
+    } catch (err) {
+      progressWrap.classList.remove("visible");
+      uploadZone.style.display = "";
+      showError("Error: " + err.message);
+    }
+  }
+
+  btnDownload.addEventListener("click", () => {
+    if (!resultBlob) return;
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(resultBlob);
+    a.download = "removed-bg.png";
+    a.click();
+  });
+
+  btnReset.addEventListener("click", () => {
+    resultWrap.classList.remove("visible");
+    uploadZone.style.display = "";
+    fileInput.value = "";
+    resultBlob = null;
+    imgOriginal.src = "";
+    imgResult.src = "";
+  });
+
+  function showProgress(label, pct) {
+    progressWrap.classList.add("visible");
+    progressBar.style.width = pct + "%";
+    progressLabel.textContent = label;
+  }
+
+  function showError(msg) {
+    errorMsg.textContent = msg;
+    errorMsg.classList.add("visible");
+  }
+
+  function hideError() {
+    errorMsg.classList.remove("visible");
+  }
+</script>
+</body>
+</html>
